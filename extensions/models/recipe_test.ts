@@ -40,6 +40,7 @@ Deno.test("recipe: other turns go past it", () => {
       "start #198",
       "start in a new worktree",
       "start #abc in a new worktree",
+      "start #0 in a new worktree",
       "start #198 in a new worktree and fix it",
       "please start #198 in a new worktree",
       "start #198 in a worktree",
