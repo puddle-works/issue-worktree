@@ -113,7 +113,7 @@ Deno.test("AC1: a check only ever runs commands that read", async () => {
         /^git remote get-url origin$/,
         /^git worktree list --porcelain -z$/,
         /^git for-each-ref --format=%\(refname\) refs\/heads$/,
-        /^git (-c core\.sshCommand=ssh -o BatchMode=yes )?ls-remote --symref origin HEAD refs\/heads\/\*$/,
+        /^git (-c core\.sshCommand=ssh -o BatchMode=yes -o ConnectTimeout=5 )?ls-remote --symref origin HEAD refs\/heads\/\*$/,
         /^gh api --hostname github\.com --method GET repos\/example-owner\/my-repo(\/issues\/\d+)?$/,
       ].some((read) => read.test(line)),
       line,
@@ -178,6 +178,43 @@ Deno.test("AC3: from a linked worktree it is still beside the main checkout", as
   await Deno.mkdir(`${linked}/sub`);
   await applied(r.tools(gh(OPEN), `${linked}/sub`));
   assert((await Deno.stat(`${r.main}-198-short-title/file.txt`)).isFile);
+});
+
+Deno.test("AC3: a folder with an accent as macOS writes it", async () => {
+  // git gives the new worktree's path with the accent written another way.
+  await using r = await repos("main", "issue-worktree-Cafe\u0301-");
+  const same = (text: string) => text.normalize("NFC");
+  const path = `${r.main}-198-short-title`;
+  assertStringIncludes(
+    same((await applied(r.tools(gh(OPEN))))!),
+    same(`Next: cd '${path}'`),
+  );
+  assertStringIncludes(
+    same((await checked(r.tools(gh(OPEN))))!),
+    same(
+      `Already there:\n- worktree ${path} on feature/198-short-title\nNothing was created.`,
+    ),
+  );
+});
+
+Deno.test("AC3: a hook that leaves something running doesn't hold the answer up", async () => {
+  await using r = await repos();
+  const hook = `${r.main}/.git/hooks/post-checkout`;
+  await Deno.mkdir(`${r.main}/.git/hooks`, { recursive: true });
+  await Deno.writeTextFile(hook, "#!/bin/sh\nsleep 8 &\n");
+  await Deno.chmod(hook, 0o755);
+  const from = Date.now();
+  const text = await applied(r.tools(gh(OPEN)));
+  assert(Date.now() - from < 6_000);
+  assertStringIncludes(text!, "Created from");
+  assert(!text!.includes("problem"));
+});
+
+Deno.test("AC3: a cd command that would not work is left out", async () => {
+  await using r = await repos("main", "issue-worktree-two  spaces-");
+  const text = await applied(r.tools(gh(OPEN)));
+  assertStringIncludes(text!, "Created from origin's main at ");
+  assert(!text!.includes("cd "));
 });
 
 Deno.test("AC3: a failing hook of the repo's own doesn't hide a created worktree", async () => {
@@ -668,7 +705,9 @@ Deno.test("an ssh origin is never asked for a passphrase, unless the user set th
     assertEquals(asked.length, 2);
     for (const line of asked) {
       assertEquals(
-        line.startsWith("-c core.sshCommand=ssh -o BatchMode=yes "),
+        line.startsWith(
+          "-c core.sshCommand=ssh -o BatchMode=yes -o ConnectTimeout=5 ",
+        ),
         !own,
         line,
       );
@@ -734,12 +773,43 @@ Deno.test("the methods keep their answers apart, each with its text", async () =
   assertEquals(runKept.written.map((w) => [w.spec, w.name]), [
     ["result", "result"],
   ]);
+  // The person who runs the command sees the answer, not only its data.
+  const texts = (kept: typeof checkKept) =>
+    (kept.written[0].data as { items: Array<{ text: string }> }).items
+      .map((i) => i.text);
+  for (const kept of [checkKept, runKept]) {
+    for (const line of texts(kept)[0].split("\n")) {
+      assert(kept.logged.some((l) => l.includes(JSON.stringify(line))), line);
+    }
+  }
+  assert(
+    missing.logged.some((l) =>
+      l.includes("That issue was not found in this repo.")
+    ),
+  );
   for (const kept of [checkKept, missing, runKept]) {
     for (const w of kept.written) {
       const spec = w.spec as "check" | "result";
       assert(model.resources[spec].schema.safeParse(w.data).success);
     }
   }
+});
+
+Deno.test("what is kept is clean too, and says where each branch is", async () => {
+  await using r = await repos();
+  const origin = `${r.root}/origin.git`;
+  await git(origin, "branch", "198-${{x}}", "main");
+  await git(origin, "branch", "198-here", "main");
+  await r.git("worktree", "add", "-q", "-b", "198-here", `${r.root}/here`);
+  const kept = await method("check", { issue: 198 }, r.tools(gh(OPEN)));
+  assert(!JSON.stringify(kept).includes("${{"));
+  const { items } = kept.written[0].data as {
+    items: Array<{ existing: Array<Record<string, unknown>> }>;
+  };
+  assertEquals(items[0].existing.map((e) => [e.kind, e.here, e.onOrigin]), [
+    ["worktree", true, true],
+    ["branch", false, true],
+  ]);
 });
 
 Deno.test("check has no apply, and an issue is 1 or more", () => {

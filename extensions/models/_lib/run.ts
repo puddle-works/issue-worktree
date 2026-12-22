@@ -18,6 +18,8 @@ export interface Ended {
 /** What a run may take. */
 export interface Limits {
   limitMs: number;
+  /** Its output isn't wanted, so nothing it leaves running is waited for. */
+  silent?: boolean;
   /** Ends the run early when its answer isn't needed any more. */
   signal?: AbortSignal;
 }
@@ -64,7 +66,14 @@ const MISSING = {
 };
 
 /** Collects what a stream gives, up to where it is when `text` is asked for. */
-function collect(stream: ReadableStream<Uint8Array>) {
+function collect(stream: ReadableStream<Uint8Array> | null) {
+  if (!stream) {
+    return {
+      done: Promise.resolve(),
+      stop: () => {},
+      text: () => Promise.resolve(""),
+    };
+  }
   const chunks: Uint8Array[] = [];
   const reader = stream.getReader();
   const done = (async () => {
@@ -85,14 +94,15 @@ function start(
   tool: "git" | "gh",
   args: string[],
   place: Place,
+  silent: boolean,
 ): Deno.ChildProcess {
   const options = {
     args,
     cwd: place.cwd,
     env: { ...QUIET[tool], ...place.env },
     stdin: "null",
-    stdout: "piped",
-    stderr: "piped",
+    stdout: silent ? "null" : "piped",
+    stderr: silent ? "null" : "piped",
   } as const;
   try {
     return tool === "git"
@@ -110,11 +120,11 @@ function start(
 }
 
 function runner(tool: "git" | "gh", place: Place): Runner {
-  return async (args, { limitMs, signal }) => {
+  return async (args, { limitMs, silent = false, signal }) => {
     signal?.throwIfAborted();
-    const child = start(tool, args, place);
-    const out = collect(child.stdout);
-    const err = collect(child.stderr);
+    const child = start(tool, args, place, silent);
+    const out = collect(silent ? null : child.stdout);
+    const err = collect(silent ? null : child.stderr);
     let timedOut = false;
     let giveUp = () => {};
     const givenUp = new Promise<void>((done) => giveUp = done);

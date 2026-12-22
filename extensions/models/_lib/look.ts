@@ -14,7 +14,7 @@ import {
 import { readIssue } from "./github.ts";
 import { branchFor, isForIssue, pathFor } from "./names.ts";
 import type { Limits, Tools } from "./run.ts";
-import { clean } from "./text.ts";
+import { clean, samePath } from "./text.ts";
 
 /** Something that is already there for the issue, or in its worktree's place. */
 export const ExistingSchema = z.object({
@@ -89,7 +89,7 @@ export async function inTheWay(
   path: string,
   trees: Worktree[],
 ): Promise<Existing[]> {
-  const listed = trees.filter((tree) => tree.path === path);
+  const listed = trees.filter((tree) => samePath(tree.path, path));
   if (listed.length) return await Promise.all(listed.map(asExisting));
   const there = await onDisk(path);
   if (!there) return [];
@@ -172,14 +172,15 @@ export async function look(
         branch,
         path: "",
         here: local.includes(branch),
-        onOrigin: branches.includes(branch),
+        onOrigin: false,
         gone: false,
       })),
       ...await inTheWay(path, trees.filter((tree) => !ourTrees.includes(tree))),
     ].filter((one, i, all) =>
       // A listed worktree at the path is also a folder there.
-      one.kind !== "folder" || !all.slice(0, i).some((o) => o.path === one.path)
-    );
+      one.kind !== "folder" ||
+      !all.slice(0, i).some((o) => samePath(o.path, one.path))
+    ).map((one) => ({ ...one, onOrigin: branches.includes(one.branch) }));
     return {
       ...NOTHING,
       outcome: found.state === "closed"

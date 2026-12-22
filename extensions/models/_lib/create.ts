@@ -7,12 +7,12 @@
 import { localBranches, origin, worktrees } from "./git.ts";
 import { inTheWay, type Report } from "./look.ts";
 import type { Tools } from "./run.ts";
-import { clean } from "./text.ts";
+import { clean, samePath } from "./text.ts";
 
 const MINUTE = 60_000;
 const READ = { limitMs: 10_000 };
-const FETCH = { limitMs: 2 * MINUTE };
-const ADD = { limitMs: 5 * MINUTE };
+const FETCH = { limitMs: 2 * MINUTE, silent: true };
+const ADD = { limitMs: 5 * MINUTE, silent: true };
 
 /** Creates them when the report says they can be; else gives the report back. */
 export async function create(
@@ -35,7 +35,9 @@ export async function create(
   ], FETCH);
   if (fetched.code !== 0 || fetched.timedOut) {
     throw new Error(
-      `git could not fetch ${base} from origin, so nothing was created.`,
+      `git could not fetch ${
+        clean(base, 200)
+      } from origin, so nothing was created.`,
     );
   }
   const newest = await git(
@@ -45,7 +47,9 @@ export async function create(
   const commit = newest.stdout.trim();
   if (newest.code !== 0 || !commit) {
     throw new Error(
-      `git could not find ${base} after fetching it, so nothing was created.`,
+      `git could not find ${
+        clean(base, 200)
+      } after fetching it, so nothing was created.`,
     );
   }
   // git makes the branch before it looks at the path, and leaves it behind.
@@ -57,12 +61,14 @@ export async function create(
     ADD,
   );
   // git's exit code also fails for a hook's sake, so its list decides.
-  const there = (await worktrees(git, READ)).find((tree) => tree.path === path);
-  const done = there && there.branch === branch && there.head === commit &&
-    !there.locked && (await inTheWay(path, [])).length > 0;
+  // Found by its branch, which is new: git can write the path's accents another way.
+  const there = (await worktrees(git, READ))
+    .find((tree) => tree.branch === branch);
+  const done = there && samePath(there.path, path) && there.head === commit &&
+    !there.locked && (await inTheWay(there.path, [])).length > 0;
   if (done) {
     const problem = added.code !== 0 || added.timedOut;
-    return { ...report, outcome: "created", commit, problem };
+    return { ...report, outcome: "created", path: there.path, commit, problem };
   }
   throw new Error(await whyNot(branch, path, there !== undefined, git));
 }

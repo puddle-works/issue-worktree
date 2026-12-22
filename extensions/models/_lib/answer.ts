@@ -44,6 +44,23 @@ function existingLines(existing: Existing[]): string[] {
   ];
 }
 
+/** The answer when there is no report; the recipe says the same. */
+export const NOT_FOUND = "That issue was not found in this repo.";
+
+/** `report` with every name and path in it safe to show. */
+export function shown(report: Report): Report {
+  return {
+    ...report,
+    path: show(report.path),
+    base: show(report.base),
+    existing: report.existing.map((one) => ({
+      ...one,
+      branch: show(one.branch),
+      path: show(one.path),
+    })),
+  };
+}
+
 /** The answer for a report. `repoDir` is the swamp repo the command names. */
 export function answer(report: Report, repoDir?: string): string {
   const { number, base, outcome } = report;
@@ -63,7 +80,12 @@ export function answer(report: Report, repoDir?: string): string {
     const at = report.commit.slice(0, 7);
     return [
       ...head,
-      `Created from ${from} at ${at}. Next: cd ${shellWord(show(report.path))}`,
+      // A path that can't be shown as it is would make a cd that fails.
+      `Created from ${from} at ${at}.${
+        show(report.path) === report.path
+          ? ` Next: cd ${shellWord(report.path)}`
+          : ""
+      }`,
       ...(report.problem
         ? [
           "git reported a problem while creating it, from a hook of this repo's for example: check the worktree before you use it.",
@@ -79,7 +101,11 @@ export function answer(report: Report, repoDir?: string): string {
   } else if (outcome === "exists") {
     found.push("Nothing was created.");
   } else {
-    const where = repoDir ? ` --repo-dir ${shellWord(repoDir)}` : "";
+    const where = !repoDir
+      ? ""
+      : show(repoDir) === repoDir
+      ? ` --repo-dir ${shellWord(repoDir)}`
+      : " --repo-dir <your swamp repo>";
     found.push(
       "Nothing was created. To create both, run this in the same folder:",
       `swamp workflow run @puddleworks/issue-worktree${where} --input issue=${number} --input apply=true`,

@@ -23,7 +23,7 @@
 import { z } from "npm:zod@4";
 import { look, type Report, ReportSchema } from "./_lib/look.ts";
 import { create } from "./_lib/create.ts";
-import { answer } from "./_lib/answer.ts";
+import { answer, NOT_FOUND, shown } from "./_lib/answer.ts";
 import { ghRunner, gitRunner, type Tools } from "./_lib/run.ts";
 
 /** Settings fixed once per model instance by the builder, not the person running it. */
@@ -117,17 +117,19 @@ interface MethodContext {
   ) => Promise<{ name: string }>;
 }
 
-/** Adds each report's text, and logs how it ended. */
+/** Adds each report's text, and logs it. */
 function answered(
-  issue: number,
   reports: Report[],
   context: MethodContext,
 ): Item[] {
-  context.logger?.info("Issue {issue}: {outcome}", {
-    issue,
-    outcome: reports[0]?.outcome ?? "not in this repo",
-  });
-  return reports.map((r) => ({ ...r, text: answer(r, context.repoDir) }));
+  const items = reports.map((report) => ({
+    ...shown(report),
+    text: answer(report, context.repoDir),
+  }));
+  // Whoever runs the command sees only the log, so the answer is in it.
+  const text = items[0]?.text ?? NOT_FOUND;
+  for (const line of text.split("\n")) context.logger?.info("{line}", { line });
+  return items;
 }
 
 const ANSWER =
@@ -164,7 +166,7 @@ export const model = {
         const reports = await behaviour.run(args, context.globalArgs);
         const result: Result = {
           args,
-          items: answered(args.issue, reports, context),
+          items: answered(reports, context),
           ranAt: new Date().toISOString(),
         };
         const handle = await context.writeResource("result", "result", result);
@@ -180,7 +182,7 @@ export const model = {
         const reports = await behaviour.check(args, context.globalArgs);
         const result: CheckResult = {
           args,
-          items: answered(args.issue, reports, context),
+          items: answered(reports, context),
           ranAt: new Date().toISOString(),
         };
         const handle = await context.writeResource("check", "check", result);

@@ -16,6 +16,11 @@ export function clean(text: string, max: number): string {
   return chars.length > max ? `${chars.slice(0, max).join("")}…` : line;
 }
 
+/** Whether two paths name one place: an accent can be written in two ways. */
+export function samePath(a: string, b: string): boolean {
+  return a.normalize("NFC") === b.normalize("NFC");
+}
+
 /** `text` as one word of a shell command. */
 export function shellWord(text: string): string {
   return /^[\w./:@%+=,-]+$/.test(text)

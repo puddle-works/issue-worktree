@@ -94,10 +94,11 @@ export const ADDRESS =
   "https://someone:not-a-real-login@github.com/example-owner/my-repo.git";
 
 /** Makes the repos. The main checkout is one commit behind origin. */
-export async function repos(trunk = "main"): Promise<Repos> {
-  const root = await Deno.realPath(
-    await Deno.makeTempDir({ prefix: "issue-worktree-" }),
-  );
+export async function repos(
+  trunk = "main",
+  prefix = "issue-worktree-",
+): Promise<Repos> {
+  const root = await Deno.realPath(await Deno.makeTempDir({ prefix }));
   const seed = `${root}/seed`;
   const main = `${root}/my-repo`;
   await git(root, "init", "-q", "-b", trunk, seed);

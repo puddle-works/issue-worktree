@@ -98,13 +98,14 @@ export async function origin(
   if (repo === null || ownSsh || /^https:/i.test(address)) {
     return { repo, transport: [] };
   }
-  // ssh asks on the terminal itself, so it is told not to, unless the user
+  // ssh asks on the terminal itself, and can wait on after git was stopped, so
+  // it is told not to, unless the user
   // set up an ssh command of their own. GIT_SSH_COMMAND wins over this setting.
   const own = await git(["config", "--get", "core.sshCommand"], limits);
   return {
     repo,
     transport: own.code === 1
-      ? ["-c", "core.sshCommand=ssh -o BatchMode=yes"]
+      ? ["-c", "core.sshCommand=ssh -o BatchMode=yes -o ConnectTimeout=5"]
       : [],
   };
 }
