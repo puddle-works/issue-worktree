@@ -1,0 +1,116 @@
+{
+  "format": "puddleworks.dev/outcome-spec/v1",
+  "request": {
+    "id": "74874bc8-5819-4652-8f35-dd1656398bb3",
+    "title": "Recipe wanted: start #198 in a new worktree",
+    "initialDescription": "start #198 in a new worktree\n\npuddlerouter routed this turn deterministic, but no built-in recipe or\nallowlisted extension could answer it.\nSearched for: start new worktree\nFound: @swamp/aws/codestarconnections, @swamp/gcp/cloudcontrolspartner, @webframp/redmine\nLogged by puddlerouter (puddlerouter:904b80bf92d53e58).",
+    "currentProcess": "",
+    "url": "http://127.0.0.1:3002/requests/74874bc8-5819-4652-8f35-dd1656398bb3"
+  },
+  "specification": {
+    "version": 2,
+    "problemStatement": "To start work on an issue I do it by hand: read the issue with gh, think of a branch name, run git worktree add from the repo's main checkout, and cd into it. I sometimes find a worktree or branch for that issue already exists.",
+    "desiredOutcome": "A swamp behavior, @puddleworks/issue-worktree, that for one issue in the current repo shows the issue and the branch name and worktree path it would use, says whether a branch, worktree or folder for it already exists, and creates the worktree only when asked. A recipe answers \"start #198 in a new worktree\" without calling a model.",
+    "scope": {
+      "in": [
+        "One GitHub issue by number in the repo of the working directory's origin remote",
+        "A branch name made from the issue number and title (for example feature/198-short-title) and a worktree path beside the repo's main checkout, named after that checkout's folder (for example ../my-repo-198-short-title)",
+        "Finding an existing local branch, branch on origin or worktree for that issue: one whose branch name, after its last slash, is the issue number or starts with it and a hyphen, with or without issue- in front (198-old-title, fix/issue-198), and any folder already at the path",
+        "Creating the branch from origin's default branch, the one origin itself names, and the worktree when a run is given apply=true",
+        "The answer: the issue's title and state, the branch and path, and whether they already exist"
+      ],
+      "out": [
+        "Creating Orca workspaces or launching an agent in the worktree",
+        "Removing worktrees or branches",
+        "Assigning or commenting on the issue",
+        "Pushing the new branch"
+      ]
+    },
+    "constraints": [
+      "The worktree and branch are created only when a run is given apply=true",
+      "The recipe never creates a branch or worktree: it reports what it would create",
+      "An existing branch, worktree or folder is never overwritten or reset: when there is one for the issue, apply=true creates nothing",
+      "apply=true creates nothing for a closed issue or a pull request",
+      "The new branch does not track origin's default branch, so a plain git push can't go there",
+      "Answered without calling any model",
+      "GitHub access uses the existing gh login, and git uses its own; no token value is ever recorded"
+    ],
+    "assumptions": [
+      "The phrase is typed in a checkout whose origin remote is on GitHub"
+    ],
+    "acceptanceCriteria": [
+      {
+        "id": "AC1",
+        "text": "Asked \"start #198 in a new worktree\", it answers issue 198's title and state, the branch name and worktree path it would use, and whether a branch, worktree or folder for it already exists, and creates nothing"
+      },
+      {
+        "id": "AC2",
+        "text": "Asked \"start #42 in a new worktree\", it does the same for issue 42"
+      },
+      {
+        "id": "AC3",
+        "text": "A run with apply=true for an open issue creates the branch from origin's default branch and the worktree at the stated path, and git worktree list shows it"
+      },
+      {
+        "id": "AC4",
+        "text": "When a worktree, a branch or a folder for the issue already exists, apply=true creates nothing and the answer names it, with the path for a worktree or folder"
+      },
+      {
+        "id": "AC5",
+        "text": "When the issue does not exist, the answer is \"That issue was not found in this repo.\""
+      },
+      {
+        "id": "AC6",
+        "text": "When the number is a pull request, the answer is \"#198 is a pull request, not an issue.\" with its own number, and apply=true creates nothing"
+      },
+      {
+        "id": "AC7",
+        "text": "When the issue is closed, the answer says so, and apply=true creates nothing and says to reopen it first"
+      }
+    ],
+    "recipe": {
+      "examples": [
+        {
+          "phrase": "start #198 in a new worktree",
+          "answer": "Issue 198's title and state, the branch name and worktree path it would use, and whether a branch, worktree or folder for it already exists; creation runs only with apply=true. For a pull request's number, that it is a pull request."
+        },
+        {
+          "phrase": "start #42 in a new worktree",
+          "answer": "The same for issue 42 in the current repo."
+        }
+      ],
+      "pieces": [
+        {
+          "name": "issue",
+          "shape": "int"
+        }
+      ],
+      "whenEmpty": "That issue was not found in this repo.",
+      "candidateExtensions": []
+    },
+    "effects": {
+      "kind": "write",
+      "changes": [
+        "Creates a git branch from origin's default branch and a worktree for the issue, and fetches that branch, when a run is given apply=true"
+      ]
+    },
+    "changeSummary": "Origin's default branch instead of origin/main, the branch and folder names, and answers for pull requests, closed issues and issues that already have a branch or folder."
+  },
+  "agreement": {
+    "agreedBy": {
+      "name": "owner",
+      "email": ""
+    },
+    "agreedAt": "2026-12-22T16:12:55.654Z",
+    "specHash": "19a650b7b0f565007505027b0c8a83c2fca7c36f72e332b07ef997c37d7090ca"
+  },
+  "participants": [
+    {
+      "role": "outcome_owner",
+      "name": "owner",
+      "email": ""
+    }
+  ],
+  "openQuestions": [],
+  "exportedAt": "2026-12-22T16:12:57.052Z"
+}

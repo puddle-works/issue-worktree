@@ -77,3 +77,98 @@ It holds one puddle: one extension with one bounded purpose.
 
 [adr]: https://github.com/puddle-works/puddleworks-apps/blob/main/docs/adr/ADR-004-one-repo-per-puddle.md
 [ui]: https://github.com/puddle-works/puddleworks-capture/blob/main/docs/adr/ADR-006-preact-on-the-server.md
+
+<!-- BEGIN puddleworks-factory app section -->
+# issue-worktree
+
+Recipe wanted: start #198 in a new worktree. Built by puddleworks-factory from the app spec `issue-worktree`;
+the specification below was agreed before it was handed over.
+
+Spec: [where it was agreed](http://127.0.0.1:3002/requests/74874bc8-5819-4652-8f35-dd1656398bb3), version 2, hash `19a650b7b0f565007505027b0c8a83c2fca7c36f72e332b07ef997c37d7090ca`.
+
+## Bounded purpose
+
+For one GitHub issue in the repo of the current folder, show the issue and the branch and worktree it would get, say whether any already exist, and create them only when a run is given apply=true, without calling a model.
+
+## Inputs (the run form)
+
+- `issue` (integer, required) — The issue's number in the current folder's GitHub repo.
+- `apply` (boolean, `false`) — True creates the branch and the worktree; false only reports them.
+
+## Settings (set once per model instance)
+
+None.
+
+## Output
+
+The issue's number, title and state; the branch name and worktree path it would get; every local branch, branch on origin, worktree or folder that already exists for it; and what was done: nothing (report only), created, or not created and why. A number that is a pull request, or a folder whose origin is not on GitHub, is answered in one sentence. An issue that doesn't exist gives an empty list, which the recipe answers with "That issue was not found in this repo."
+
+## Out of scope
+
+- Creating Orca workspaces or launching an agent in the worktree
+- Removing worktrees or branches
+- Assigning or commenting on the issue
+- Pushing the new branch
+
+Anything on this list, or anything beyond the purpose above, needs a new
+spec. Do not add it here, and do not add permissions or secrets the
+settings above do not name.
+
+## Finishing the draft
+
+1. Replace the `run` stub in `extensions/models/issue_worktree.ts` with the
+   real behaviour. Keep the argument names: the workflow and the run form
+   depend on them.
+2. Give `ResultSchema.items` the shape of the output above, and add tests for
+   the behaviour to `extensions/models/issue_worktree_test.ts`. Leave the
+   generated tests as they are: they stub `run`, so they keep passing. Tests
+   of the behaviour call `run` directly with working settings.
+3. If the tests need permissions (`--allow-read`, `--allow-net`, …), add the
+   same flags to the "Test it" command in `README.md` and to the test commands
+   in `.github/workflows/ci.yml`, and, if the repo has a `Makefile`, to its
+   `test` target.
+4. `deno check` and `deno test` must pass before review.
+
+A web UI is Preact rendered on the server, written with `h()` in `.ts`,
+because the swamp registry rejects `.tsx`. The Factory's viewer works this
+way.
+
+## Recipe
+
+These phrases were agreed for this app:
+
+- "start #198 in a new worktree": Issue 198's title and state, the branch name and worktree path it would use, and whether a branch, worktree or folder for it already exists; creation runs only with apply=true. For a pull request's number, that it is a pull request.
+- "start #42 in a new worktree": The same for issue 42 in the current repo.
+
+`workflows/workflow-issue-worktree-recipe.yaml` sends them to `run`. To finish it:
+
+1. In its `puddlerouterRecipe` tag, set `each.line` to one line of the answer,
+   using fields of each item in `items`, like `{title}`, and make
+   `template` read as the answer should.
+2. You may widen `pattern`, but must not drop an example phrase.
+3. Readiness checks each phrase, and the build result reports how each went.
+
+A recipe calls one method, and has 10 s to answer before the router gives up on it.
+
+- If the entry point ends up with several steps, keep one method that does them
+  all by calling the code directly, and point the recipe at it. Never start
+  `swamp` on the same instance from a method: it waits on its own lock until it
+  fails.
+- If that takes too long, or a step belongs to another extension, add a method
+  that answers from the latest stored result (`context.readResource`), starts
+  nothing new, and says so when nothing has run yet. In the recipe workflow, set
+  `methodName`, and `dataName`, `each` and `template` to fit it.
+- If it needs free text, no recipe can call it: delete the file, take it out of
+  the manifest's `workflows:` and remove the manifest's `puddlerouter-recipe` label.
+  Readiness says so, and no example is reported.
+
+If the recipe's method changes nothing at all, add `effects-read` to the
+manifest's labels: the recipe then answers without asking first, and readiness
+runs it to time it. Otherwise readiness doesn't run it, so time it yourself on
+something safe.
+
+Whoever installs it needs the model instance `issue-worktree-model`.
+A collective other than `@puddleworks` also needs an `allow:` entry in their
+`puddlerouter.yaml`.
+
+<!-- END puddleworks-factory app section -->

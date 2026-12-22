@@ -1,0 +1,61 @@
+{
+  "apiVersion": "puddleworks.dev/app-spec/v1",
+  "kind": "AppSpec",
+  "name": "issue-worktree",
+  "title": "Recipe wanted: start #198 in a new worktree",
+  "specification": {
+    "purpose": "For one GitHub issue in the repo of the current folder, show the issue and the branch and worktree it would get, say whether any already exist, and create them only when a run is given apply=true, without calling a model.",
+    "inputs": [
+      {
+        "name": "issue",
+        "type": "integer",
+        "description": "The issue's number in the current folder's GitHub repo.",
+        "required": true
+      },
+      {
+        "name": "apply",
+        "type": "boolean",
+        "description": "True creates the branch and the worktree; false only reports them.",
+        "required": false,
+        "default": false
+      }
+    ],
+    "output": "The issue's number, title and state; the branch name and worktree path it would get; every local branch, branch on origin, worktree or folder that already exists for it; and what was done: nothing (report only), created, or not created and why. A number that is a pull request, or a folder whose origin is not on GitHub, is answered in one sentence. An issue that doesn't exist gives an empty list, which the recipe answers with \"That issue was not found in this repo.\"",
+    "outOfScope": [
+      "Creating Orca workspaces or launching an agent in the worktree",
+      "Removing worktrees or branches",
+      "Assigning or commenting on the issue",
+      "Pushing the new branch"
+    ],
+    "settings": [],
+    "recipe": {
+      "examples": [
+        {
+          "phrase": "start #198 in a new worktree",
+          "answer": "Issue 198's title and state, the branch name and worktree path it would use, and whether a branch, worktree or folder for it already exists; creation runs only with apply=true. For a pull request's number, that it is a pull request."
+        },
+        {
+          "phrase": "start #42 in a new worktree",
+          "answer": "The same for issue 42 in the current repo."
+        }
+      ],
+      "pieces": [
+        {
+          "name": "issue",
+          "shape": "int"
+        }
+      ],
+      "whenEmpty": "That issue was not found in this repo."
+    },
+    "recordedBy": "owner",
+    "recordedAt": "2026-12-22T16:12:55.654Z"
+  },
+  "delivery": {
+    "method": "packaged_script"
+  },
+  "source": {
+    "url": "http://127.0.0.1:3002/requests/74874bc8-5819-4652-8f35-dd1656398bb3",
+    "version": 2,
+    "specHash": "19a650b7b0f565007505027b0c8a83c2fca7c36f72e332b07ef997c37d7090ca"
+  }
+}

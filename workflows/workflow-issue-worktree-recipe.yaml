@@ -1,0 +1,35 @@
+id: c4bc7785-7872-4285-a91d-4471bc08e27b
+name: "@puddleworks/issue-worktree-recipe"
+description: "Answer the phrases agreed for issue-worktree."
+version: 1
+tags:
+  maxReruns: "3"
+  maxWallClock: "1m"
+  puddlerouterRecipe: '{"id":"issue-worktree","extension":"@puddleworks/issue-worktree","pattern":"^start #(\\d{1,6}) in a new worktree(?: ?[?.!]+)?$","dataName":"result","inputs":{"issue":{"capture":1,"as":"int"}},"each":{"path":"items","line":"{TODO_field_of_each_item}"},"template":"The issue''s number, title and state; the branch name and worktree path it would get; every local branch, branch on origin, worktree or folder that already exists for it; and what was done: nothing (report only), created, or not created and why. A number that is a pull request, or a folder whose origin is not on GitHub, is answered in one sentence. An issue that doesn''t exist gives an empty list, which the recipe answers with \"That issue was not found in this repo.\"\n{lines}","empty":"That issue was not found in this repo.","source":{"url":"http://127.0.0.1:3002/requests/74874bc8-5819-4652-8f35-dd1656398bb3","version":2}}'
+
+inputs:
+  type: object
+  properties:
+    issue:
+      type: integer
+      description: "The issue's number in the current folder's GitHub repo."
+  required:
+    - issue
+
+jobs:
+  - name: main
+    description: "Run issue-worktree once for a phrase agreed for it."
+    dependsOn: []
+    weight: 0
+    steps:
+      - name: run
+        description: "The issue's number, title and state; the branch name and worktree path it would get; every local branch, branch on origin, worktree or folder that already exists for it; and what was done: nothing (report only), created, or not created and why. A number that is a pull request, or a folder whose origin is not on GitHub, is answered in one sentence. An issue that doesn't exist gives an empty list, which the recipe answers with \"That issue was not found in this repo.\""
+        dependsOn: []
+        weight: 0
+        allowFailure: false
+        task:
+          type: model_method
+          modelIdOrName: issue-worktree-model
+          methodName: run
+          inputs:
+            issue: ${{ inputs.issue }}

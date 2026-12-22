@@ -1,0 +1,40 @@
+id: f29a0eb5-9c31-48a7-ad85-7291287ff622
+name: "@puddleworks/issue-worktree"
+description: "For one GitHub issue in the repo of the current folder, show the issue and the branch and worktree it would get, say whether any already exist, and create them only when a run is given apply=true, without calling a model."
+version: 1
+tags:
+  puddle: "true"
+  maxReruns: "5"
+  maxWallClock: "30m"
+
+inputs:
+  type: object
+  properties:
+    issue:
+      type: integer
+      description: "The issue's number in the current folder's GitHub repo."
+    apply:
+      type: boolean
+      description: "True creates the branch and the worktree; false only reports them."
+      default: false
+  required:
+    - issue
+
+jobs:
+  - name: main
+    description: "Run issue-worktree once with the user's inputs."
+    dependsOn: []
+    weight: 0
+    steps:
+      - name: run
+        description: "The issue's number, title and state; the branch name and worktree path it would get; every local branch, branch on origin, worktree or folder that already exists for it; and what was done: nothing (report only), created, or not created and why. A number that is a pull request, or a folder whose origin is not on GitHub, is answered in one sentence. An issue that doesn't exist gives an empty list, which the recipe answers with \"That issue was not found in this repo.\""
+        dependsOn: []
+        weight: 0
+        allowFailure: false
+        task:
+          type: model_method
+          modelIdOrName: issue-worktree-model
+          methodName: run
+          inputs:
+            issue: ${{ inputs.issue }}
+            apply: ${{ inputs.apply }}
