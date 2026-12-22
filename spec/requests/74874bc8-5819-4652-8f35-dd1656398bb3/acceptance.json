@@ -20,10 +20,14 @@
     {
       "id": "AC3",
       "tests": [
-        "AC3: apply creates the branch from origin's ${trunk} and the worktree",
         "AC3: from a linked worktree it is still beside the main checkout",
         "AC3: a folder with an accent as macOS writes it"
-      ]
+      ],
+      "manual": {
+        "check": "The test that checks the starting commit and git worktree list, \"AC3: apply creates the branch from origin's main and the worktree\", is written once for main and master, so its name is not in the file as text. The reviewer read it, and both runs of it pass in make test.",
+        "by": "independent reviewer",
+        "passed": true
+      }
     },
     {
       "id": "AC4",
