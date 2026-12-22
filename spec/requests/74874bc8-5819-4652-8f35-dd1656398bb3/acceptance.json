@@ -1,0 +1,61 @@
+{
+  "criteria": [
+    {
+      "id": "AC1",
+      "tests": [
+        "AC1: a check of 198 answers the issue, the names and that nothing exists, and creates nothing",
+        "AC1: a run without apply gives the same answer and creates nothing",
+        "AC1: a check only ever runs commands that read",
+        "recipe: the agreed phrases match, with or without a closing mark",
+        "recipe: it calls check, which can't create, and shows its text"
+      ]
+    },
+    {
+      "id": "AC2",
+      "tests": [
+        "AC2: a check of 42 does the same for issue 42",
+        "recipe: the agreed phrases match, with or without a closing mark"
+      ]
+    },
+    {
+      "id": "AC3",
+      "tests": [
+        "AC3: apply creates the branch from origin's main and the worktree",
+        "AC3: apply creates the branch from origin's master and the worktree",
+        "AC3: from a linked worktree it is still beside the main checkout",
+        "AC3: a folder with an accent as macOS writes it"
+      ]
+    },
+    {
+      "id": "AC4",
+      "tests": [
+        "AC4: an existing worktree for the issue is named with its path, and nothing is created",
+        "AC4: a worktree whose folder is gone still counts, and is said to be gone",
+        "AC4: existing branches are named, here and on origin, and nothing is created",
+        "AC4: anything at the path is named, and nothing is created",
+        "AC4: a folder that appears just before creating stops it, and leaves no branch"
+      ]
+    },
+    {
+      "id": "AC5",
+      "tests": [
+        "AC5: an issue that doesn't exist gives no items, with and without apply",
+        "AC5: an issue moved to another repo is not in this one; a renamed repo's is",
+        "recipe: it calls check, which can't create, and shows its text",
+        "the methods keep their answers apart, each with its text"
+      ]
+    },
+    {
+      "id": "AC6",
+      "tests": [
+        "AC6: a pull request's number is answered in its own sentence, with and without apply"
+      ]
+    },
+    {
+      "id": "AC7",
+      "tests": [
+        "AC7: a closed issue says so, and apply creates nothing and says to reopen it first"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,82 @@
+{
+  "extension": "@puddleworks/issue-worktree",
+  "version": "2026.12.22.1",
+  "reviewedAt": "2026-12-22T16:57:23Z",
+  "dimensions": [
+    {
+      "id": "credentials-secrets",
+      "verdict": "pass",
+      "note": "Uses gh's and git's own logins; no secret input or setting. The answer is now logged too: it is built from owner-free fields, never from origin's address or git's error text (code read, and the test with a login in the address)."
+    },
+    {
+      "id": "logging-quality",
+      "verdict": "pass",
+      "note": "C2 fixed: every line of the answer, or the not-found sentence, is logged at info through a {line} placeholder. Seen unquoted in real runs for an open issue, a closed one, a pull request and a missing number, one of them on a terminal. No secrets."
+    },
+    {
+      "id": "error-handling",
+      "verdict": "pass",
+      "note": "C1 fixed: the new worktree is found by its branch and paths are compared after NFC; tried in a decomposed folder. Failures throw before anything is written. Low finding C8: a hook that commits makes a whole worktree be called incomplete."
+    },
+    {
+      "id": "testing-completeness",
+      "verdict": "pass",
+      "note": "61 of 61 pass, on real git repos, with success and failure paths. New tests cover the accent, the logged answer, a background process, the left-out cd and the clean stored names. The --repo-dir stand-in text has no test; I called it by hand."
+    },
+    {
+      "id": "idempotency-resilience",
+      "verdict": "pass",
+      "note": "A second apply created nothing in real runs, with and without an accent in the path. Tests cover a checkout cut short and a branch left behind. It only adds: no force, reset, remove, delete or push in the code."
+    },
+    {
+      "id": "api-contracts",
+      "verdict": "pass",
+      "note": "carried from round 1: gh api GET only, answers checked with zod; 404, 410, 401, 403 and 429 handled; no paginated call. github.ts is unchanged."
+    },
+    {
+      "id": "resource-management",
+      "verdict": "pass",
+      "note": "C6 fixed: fetch and worktree add no longer hold output pipes, 0.3 s with a 9 s background process. C3: ssh gets ConnectTimeout=5, by reading. Time limits, SIGTERM then SIGKILL, and timer clean-up are unchanged."
+    },
+    {
+      "id": "published-surface-hygiene",
+      "verdict": "pass",
+      "note": "No home paths or company address in the files, none of the home-path patterns in the diffs since the skeleton; commit authors and committers are Claude Code only. Examples use placeholder names."
+    },
+    {
+      "id": "schema-strictness",
+      "verdict": "pass",
+      "note": "Plain z.object, no passthrough. Every written field is in its schema and every schema field is written. C5 fixed: onOrigin comes from origin's branches, and stored names and paths are cleaned."
+    },
+    {
+      "id": "lifetime-gc",
+      "verdict": "pass",
+      "note": "carried from round 1: both resources have infinite lifetime and keep 20 versions, as planned."
+    },
+    {
+      "id": "crud-completeness",
+      "verdict": "na",
+      "note": "carried from round 1: not a CRUD model; removing worktrees or branches is out of scope."
+    },
+    {
+      "id": "preflight-checks",
+      "verdict": "pass",
+      "note": "No swamp checks are declared; run itself looks at the issue, branches, worktrees and path before creating, and at the path again after the fetch, now also when an accent is written another way."
+    },
+    {
+      "id": "instance-names",
+      "verdict": "pass",
+      "note": "run writes result/result and check writes check/check; no collision."
+    },
+    {
+      "id": "data-access",
+      "verdict": "na",
+      "note": "carried from round 1: no method reads stored data back."
+    },
+    {
+      "id": "version-upgrades",
+      "verdict": "na",
+      "note": "carried from round 1: first version, never published."
+    }
+  ]
+}
