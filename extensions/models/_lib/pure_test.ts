@@ -33,10 +33,10 @@ Deno.test("names: the branch and the path beside the main checkout", () => {
   assertEquals(branchFor(198, "Short title"), "feature/198-short-title");
   assertEquals(branchFor(198, "🎉"), "feature/198");
   assertEquals(
-    pathFor("/home/me/dev/my-repo", false, 198, "Short title"),
-    "/home/me/dev/my-repo-198-short-title",
+    pathFor("/work/dev/my-repo", false, 198, "Short title"),
+    "/work/dev/my-repo-198-short-title",
   );
-  assertEquals(pathFor("/home/me/my-repo", false, 7, ""), "/home/me/my-repo-7");
+  assertEquals(pathFor("/work/my-repo", false, 7, ""), "/work/my-repo-7");
   assertEquals(pathFor("/srv/my-repo.git", true, 7, "A"), "/srv/my-repo-7-a");
   assertEquals(pathFor("/app", false, 7, "A"), "/app-7-a");
 });
@@ -171,8 +171,8 @@ Deno.test("text: nothing from elsewhere can do anything where it is shown", () =
 });
 
 Deno.test("text: a path is one word of a command", () => {
-  assertEquals(shellWord("/home/me/my-repo_1.2"), "/home/me/my-repo_1.2");
-  assertEquals(shellWord("/home/me/my repo"), "'/home/me/my repo'");
+  assertEquals(shellWord("/work/my-repo_1.2"), "/work/my-repo_1.2");
+  assertEquals(shellWord("/work/my repo"), "'/work/my repo'");
   assertEquals(shellWord("/a/it's $(x)"), `'/a/it'\\''s $(x)'`);
   assertEquals(shellWord("~x"), "'~x'");
 });

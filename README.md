@@ -14,10 +14,10 @@ It answers what it would create, and creates nothing:
 ```text
 #198 Add dark mode (open)
 Branch: feature/198-add-dark-mode, from origin's main
-Worktree: /home/me/dev/my-repo-198-add-dark-mode
+Worktree: /work/dev/my-repo-198-add-dark-mode
 No branch, worktree or folder for it exists yet.
 Nothing was created. To create both, run this in the same folder:
-swamp workflow run @puddleworks/issue-worktree --repo-dir /home/me/desk --input issue=198 --input apply=true
+swamp workflow run @puddleworks/issue-worktree --repo-dir /work/desk --input issue=198 --input apply=true
 ```
 
 Run the command in the last line to create both. It takes these values:

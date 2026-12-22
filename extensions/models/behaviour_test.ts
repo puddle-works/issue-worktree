@@ -20,7 +20,7 @@ const OPEN = {
   "repos/example-owner/my-repo/issues/198": issue(198, "Short title"),
   "repos/example-owner/my-repo/issues/42": issue(42, "Don't lose my work"),
 };
-const DESK = "/home/me/desk";
+const DESK = "/work/desk";
 
 /** Checks an issue; gives the answer's text, or null for no items. */
 async function checked(
